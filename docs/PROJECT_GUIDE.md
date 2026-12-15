@@ -724,7 +724,7 @@ NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3001 npm run start:standalone --worksp
 WEB_BASE_URL=http://127.0.0.1:3001 npm run smoke:web  # در ترمینال دیگر، پس از start
 ```
 
-در آخرین بررسی این شاخه، ۲۷ آزمون خودکار (۱۰ قرارداد دامنه و ۱۷ auth/config API)، lint، typecheck و build هر سه workspace موفق بوده‌اند و health check پاسخ HTTP 200 داده است. `npm run smoke:web` نیز در برابر standalone با حالت production ده مسیر UI، `/healthz` liveness-only، دو asset استاتیک و پنج header پایه را بررسی می‌کند. `.github/workflows/ci.yml` همین کنترل‌ها، `npm audit --audit-level=high` و syntax check برای unit نمونهٔ systemd را اجرا می‌کند؛ اجرای پس از افزودن systemd check در انتظار است و workflow deployment انجام نمی‌دهد. این کنترل‌ها جای آزمون endpointهای کسب‌وکاری، ارزیابی امنیت مستقل، تست بار، deployment واقعی و پذیرش دانشگاه را نمی‌گیرند.
+در آخرین بررسی این شاخه، ۲۷ آزمون خودکار (۱۰ قرارداد دامنه و ۱۷ auth/config API)، lint، typecheck و build هر سه workspace موفق بوده‌اند و health check پاسخ HTTP 200 داده است. `npm run smoke:web` نیز در برابر standalone با حالت production ده مسیر UI، `/healthz` liveness-only، دو asset استاتیک و پنج header پایه را بررسی می‌کند. `.github/workflows/ci.yml` همین کنترل‌ها، `npm audit --audit-level=high` و syntax check برای unit نمونهٔ systemd را اجرا می‌کند؛ اجرای فعلی شاخه موفق بوده و workflow deployment انجام نمی‌دهد. این کنترل‌ها جای آزمون endpointهای کسب‌وکاری، ارزیابی امنیت مستقل، تست بار، deployment واقعی و پذیرش دانشگاه را نمی‌گیرند.
 
 ### گام‌های بعدی مهندسی
 
