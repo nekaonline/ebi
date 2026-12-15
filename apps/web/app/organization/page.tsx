@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { buildOrganizationForest, type OrganizationTreeNode } from "@ebi/contracts";
 import {
   Activity,
   Building2,
@@ -65,6 +66,7 @@ export default function OrganizationPage() {
   const [roleName, setRoleName] = useState("");
   const [roleDescription, setRoleDescription] = useState("");
 
+  const organizationForest = useMemo(() => buildOrganizationForest(units, unitTypes), [units, unitTypes]);
   const selectedUnitIsInCurrentScope = selectedCenter ? isDescendantOrSelf(selectedUnitId, selectedCenter.id, units) : false;
   const activeUnitId = selectedUnitIsInCurrentScope ? selectedUnitId : selectedCenter?.id ?? "university";
   const selectedUnit = units.find((unit) => unit.id === activeUnitId) ?? selectedCenter;
@@ -88,21 +90,29 @@ export default function OrganizationPage() {
     if (selected && unitTypes.find((type) => type.id === selected.typeId)?.isScope) setSelectedCenterId(id);
   };
 
-  const renderTree = (parentIdForTree: string | null, depth = 0): ReactNode => {
-    const children = units.filter((unit) => unit.parentId === parentIdForTree);
-    if (parentIdForTree === null) {
-      return <>{children.map((unit) => renderTreeNode(unit, depth))}</>;
+  const renderTree = (): ReactNode => {
+    if (!organizationForest.ok) {
+      return (
+        <div className="empty-state" role="alert">
+          <Network size={24} />
+          <strong>ساختار سازمانی قابل نمایش نیست</strong>
+          <span>سلسله‌مراتب واحدها از نظر ساختاری معتبر نیست. برای جلوگیری از نمایش درخت ناقص، همهٔ گره‌ها پنهان شده‌اند.</span>
+        </div>
+      );
     }
-    return null;
+
+    return <>{organizationForest.roots.map((node) => renderTreeNode(node, 0))}</>;
   };
 
-  const renderTreeNode = (unit: (typeof units)[number], depth: number): ReactNode => {
-    const children = units.filter((child) => child.parentId === unit.id);
+  const renderTreeNode = (node: OrganizationTreeNode, depth: number): ReactNode => {
+    const { unit, children } = node;
     const hasChildren = children.length > 0;
     const isOpen = expanded.has(unit.id);
     const matches = !treeMatch || unit.name.toLocaleLowerCase("fa-IR").includes(treeMatch);
-    const hasMatchingDescendant = (id: string): boolean => units.some((child) => child.parentId === id && (child.name.toLocaleLowerCase("fa-IR").includes(treeMatch) || hasMatchingDescendant(child.id)));
-    if (!matches && treeMatch && !hasMatchingDescendant(unit.id)) return null;
+    const hasMatchingDescendant = (treeNode: OrganizationTreeNode): boolean => treeNode.children.some((child) =>
+      child.unit.name.toLocaleLowerCase("fa-IR").includes(treeMatch) || hasMatchingDescendant(child)
+    );
+    if (!matches && treeMatch && !hasMatchingDescendant(node)) return null;
     const type = unitTypes.find((item) => item.id === unit.typeId);
     const Icon = categoryIcons[type?.category ?? "custom"] ?? Building2;
     return (
@@ -176,7 +186,7 @@ export default function OrganizationPage() {
           <SurfaceHeading title="درخت سازمانی" subtitle="برای مشاهده جزئیات، یک واحد را انتخاب کنید" action={<button className="icon-button small-icon" aria-label="افزودن واحد" onClick={() => { setParentId(activeUnitId); setUnitModalOpen(true); }}><Plus size={17} /></button>} />
           <div className="tree-search"><Search size={16} /><input value={unitSearch} onChange={(event) => setUnitSearch(event.target.value)} placeholder="جستجوی واحد سازمانی" aria-label="جستجوی واحد سازمانی" />{unitSearch && <button onClick={() => setUnitSearch("")} aria-label="پاک کردن جستجو"><X size={14} /></button>}</div>
           <div className="org-tree" role="tree" aria-label="درخت واحدهای سازمانی">
-            {renderTree(null)}
+            {renderTree()}
           </div>
           <div className="tree-legend"><span><i className="legend-node legend-scope" />محدوده کاری</span><span><i className="legend-node legend-subunit" />واحد/بخش</span></div>
         </Surface>
