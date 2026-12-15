@@ -42,13 +42,12 @@ test("reports assignment references to missing employees and units", () => {
     }]
   });
 
-  assert.deepEqual(
-    issues.map(({ code, entity, relatedId }) => ({ code, entity, relatedId })),
-    [
-      { code: "unknown-assignment-employee", entity: "assignment", relatedId: "missing-employee" },
-      { code: "unknown-assignment-unit", entity: "assignment", relatedId: "missing-unit" }
-    ]
-  );
+  assert.deepEqual(issues, [
+    { code: "unknown-assignment-employee", entity: "assignment", index: 0, field: "employeeId" },
+    { code: "unknown-assignment-unit", entity: "assignment", index: 0, field: "unitId" }
+  ]);
+  assert.equal(JSON.stringify(issues).includes("missing-employee"), false);
+  assert.equal(JSON.stringify(issues).includes("missing-unit"), false);
 });
 
 test("reports empty and duplicate record ids without selecting source identifiers", () => {
@@ -70,6 +69,13 @@ test("reports empty and duplicate record ids without selecting source identifier
       "unit:duplicate-unit-id"
     ].sort()
   );
+  assert.deepEqual(
+    issues.find(({ code, entity }) => code === "duplicate-id" && entity === "employee"),
+    { code: "duplicate-id", entity: "employee", index: 2, field: "id", relatedIndex: 0 }
+  );
+  assert.equal(JSON.stringify(issues).includes("employee-test-1"), false);
+  assert.equal(JSON.stringify(issues).includes("hospital-1"), false);
+  assert.equal(JSON.stringify(issues).includes("department-1"), false);
 });
 
 test("reports empty assignment identifiers and references", () => {
@@ -100,17 +106,16 @@ test("reports malformed hierarchy and unknown unit types in the snapshot", () =>
       id: "orphan-unit",
       name: "واحد مصنوعی یتیم",
       typeId: "unapproved-type",
-      parentId: "missing-parent",
+      parentId: "sensitive-parent-id",
       active: true
     }],
     assignments: []
   });
 
-  assert.deepEqual(
-    issues.map(({ code, entity, relatedId }) => ({ code, entity, relatedId })),
-    [
-      { code: "unknown-unit-type", entity: "unit", relatedId: "unapproved-type" },
-      { code: "missing-parent", entity: "unit", relatedId: "missing-parent" }
-    ]
-  );
+  assert.deepEqual(issues, [
+    { code: "unknown-unit-type", entity: "unit", index: 0, field: "typeId" },
+    { code: "missing-parent", entity: "unit", index: 0, field: "parentId" }
+  ]);
+  assert.equal(JSON.stringify(issues).includes("orphan-unit"), false);
+  assert.equal(JSON.stringify(issues).includes("sensitive-parent-id"), false);
 });
