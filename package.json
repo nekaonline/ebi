@@ -1,0 +1,22 @@
+{
+  "name": "mazandaran-office-automation",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "overrides": {
+    "minimatch": "11.0.13"
+  },
+  "scripts": {
+    "dev": "npm run build:contracts && npm run dev --workspace @ebi/web",
+    "dev:api": "npm run build:contracts && npm run start:dev --workspace @ebi/api",
+    "build": "npm run build:contracts && npm run build --workspace @ebi/web && npm run build --workspace @ebi/api",
+    "build:web": "npm run build:contracts && npm run build --workspace @ebi/web",
+    "build:api": "npm run build:contracts && npm run build --workspace @ebi/api",
+    "build:contracts": "npm run build --workspace @ebi/contracts",
+    "lint": "npm run lint --workspace @ebi/contracts && npm run lint --workspace @ebi/web && npm run lint --workspace @ebi/api",
+    "lint:web": "npm run lint --workspace @ebi/web",
+    "lint:api": "npm run lint --workspace @ebi/api",
+    "lint:contracts": "npm run lint --workspace @ebi/contracts",
+    "typecheck": "npm run typecheck --workspace @ebi/contracts && npm run typecheck --workspace @ebi/web && npm run typecheck --workspace @ebi/api",
+    "test": "npm run test --workspace @ebi/contracts && npm run test --workspace @ebi/api"
+  }
+}
