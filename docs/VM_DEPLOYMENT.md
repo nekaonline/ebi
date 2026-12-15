@@ -1,16 +1,34 @@
 # اجرای محدود وب روی ماشین مجازی Linux
 
 **وضعیت:** راهنمای استقرار داخلی/آزمایشی؛ نه مجوز بهره‌برداری production.
-**هدف فعلی:** VM از خانوادهٔ Ubuntu/Debian؛ نمونهٔ unit برای systemd است و وجود/نسخهٔ systemd باید روی میزبان بررسی شود. اجرای artifact مستقل Next.js فقط روی loopback و دسترسی داخلی از SSH tunnel است.
-**محدودیت مهم:** نسخهٔ دقیق توزیع/Node و نصب روی VM هنوز تأیید نشده است. رابط هنوز دادهٔ مصنوعی و state حافظه‌ای دارد؛ API هنوز فقط health check دارد. دادهٔ واقعی کارکنان وارد نکنید.
+**هدف فعلی:** Ubuntu 24.04 VM؛ نمونهٔ unit برای systemd است و وضعیت واقعی systemd باید روی میزبان بررسی شود. کاربر گزارش کرده Node.js 22.x به‌صورت system-wide نصب است؛ نسخه/مسیر روی خود VM هنوز مشاهده نشده. اجرای artifact مستقل Next.js فقط روی loopback و دسترسی داخلی از SSH tunnel است.
+**محدودیت مهم:** هیچ نصب یا اجرای دستوری روی VM انجام نشده است. رابط هنوز دادهٔ مصنوعی و state حافظه‌ای دارد؛ API هنوز فقط health check دارد. دادهٔ واقعی کارکنان وارد نکنید.
 
 ## مرز و پیش‌نیازها
 
-- هدف انتخاب‌شده Ubuntu/Debian است؛ نمونهٔ این راهنما به systemd متکی است، پس وجود و نسخهٔ آن را روی VM تأیید کنید. نسخهٔ دقیق توزیع نیز هنوز مشخص نشده. Node.js 22.x را به‌شکل system-wide و از منبع تأییدشدهٔ سازمان نصب کنید؛ نصب با nvm داخل home برای این unit مناسب نیست.
+- هدف انتخاب‌شده Ubuntu 24.04 است؛ نمونهٔ این راهنما به systemd متکی است. کاربر نصب system-wide Node.js 22.x را گزارش کرده؛ پیش از استقرار نسخه/مسیر Node و اجرای systemd را روی VM تأیید کنید. نصب با nvm داخل home برای این unit مناسب نیست.
 - مسیر نمونهٔ release برابر `/opt/ebi` است. اگر مسیر دیگری استفاده می‌شود، `WorkingDirectory`، `ExecStartPre`، `ReadWritePaths` و دستورهای پایین را هماهنگ تغییر دهید.
 - فقط یک revision بازبینی‌شده را کپی/build کنید؛ شاخهٔ فعال توسعه را بدون فرایند release تأییدشده در معرض کاربران قرار ندهید.
 - سرویس به `127.0.0.1:3001` bind می‌شود؛ دسترسی موردنظر داخلی و از SSH tunnel است. پورت ۳۰۰۱ را در firewall عمومی باز نکنید. reverse proxy، دامنه و TLS در این مسیر داخلی پیکربندی نمی‌شوند.
 - فایل unit در [`deploy/systemd/ebi-web.service.example`](../deploy/systemd/ebi-web.service.example) نمونه است؛ اجرای واقعی روی VM در این محیط انجام نشده است.
+
+## پیش‌بررسی میزبان
+
+این فرمان‌ها را روی VM اجرا کنید تا نسخهٔ سیستم، Node و systemd را پیش از نصب بررسی کنید:
+
+```bash
+set -eu
+. /etc/os-release
+test "$ID" = ubuntu
+test "$VERSION_ID" = 24.04
+node_version="$(node --version)"
+case "$node_version" in v22.*) ;; *) echo "Expected Node.js 22.x, found $node_version" >&2; exit 1 ;; esac
+command -v node
+systemd-analyze --version
+test "$(ps -p 1 -o comm=)" = systemd
+```
+
+اگر شرط Ubuntu 24.04، Node.js 22.x یا systemd برقرار نیست، این unit را بدون بازبینی تنظیمات اجرا نکنید.
 
 ## ساخت artifact و آماده‌سازی دسترسی
 

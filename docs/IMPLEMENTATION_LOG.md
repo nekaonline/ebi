@@ -35,7 +35,7 @@
 | S16 | liveness وب برای runtime probes | انجام‌شده؛ فقط liveness | `/healthz` حداقل پاسخ زنده‌بودن می‌دهد؛ هیچ dependency، DB یا آمادگی کسب‌وکاری را بررسی نمی‌کند. |
 | S17 | CI خودکار و مستقل از پلتفرم | انجام‌شده؛ CI موفق | GitHub Actions lint/typecheck/test/build و smoke standalone را با action runtimeهای Node 24 اجرا کرد؛ deployment یا release ندارد. |
 | S18 | بررسی آسیب‌پذیری وابستگی‌ها در CI | انجام‌شده؛ audit موفق | `npm audit --audit-level=high` در CI اجرا شد؛ audit محلی lockfile فعلی صفر آسیب‌پذیری گزارش کرد و این بررسی جایگزین آزمون نفوذ نیست. |
-| S19 | مبنای اجرای وب روی Linux VM | انجام‌شده؛ پیکربندی نمونه | target Ubuntu/Debian و SSH tunnel داخلی ثبت شد؛ unit/runbook در local و CI اعتبارسنجی شدند، اما روی VM واقعی deploy نشده‌اند. |
+| S19 | مبنای اجرای وب روی Linux VM | انجام‌شده؛ پیکربندی نمونه | Ubuntu 24.04، Node 22.x و SSH tunnel داخلی طبق پاسخ کاربر ثبت شد؛ unit/runbook در local و CI اعتبارسنجی شدند، اما روی VM واقعی اجرا نشده‌اند. |
 
 ## سابقه کارهای ثبت‌شده
 
@@ -155,7 +155,7 @@
 
 ### S19 — مبنای اجرای داخلی روی Linux VM
 
-- مطابق انتخاب کاربر، محیط هدف Ubuntu/Debian روی Linux VM و دسترسی داخلی از SSH tunnel است؛ یک unit نمونهٔ systemd (وجود/نسخه باید روی میزبان تأیید شود) در `deploy/systemd/ebi-web.service.example` و دستورالعمل در `docs/VM_DEPLOYMENT.md` اضافه شد.
+- مطابق انتخاب کاربر، محیط هدف Ubuntu 24.04 روی Linux VM، Node.js 22.x system-wide و دسترسی داخلی از SSH tunnel است؛ یک unit نمونهٔ systemd (فعال‌بودن آن روی VM هنوز باید بررسی شود) در `deploy/systemd/ebi-web.service.example` و دستورالعمل در `docs/VM_DEPLOYMENT.md` اضافه شد.
 - unit از artifact standalone اجرا می‌کند، با کاربر سرویس جداگانه، `NODE_ENV=production`، bind به `127.0.0.1:3001`، restart policy و حداقل sandboxing systemd. فقط cache زمان اجرا writable است.
 - کنترل‌ها: `systemd-analyze verify` روی unit کپی‌شده با نام `.service` در local و CI (`49629716690`) موفق شد؛ artifact با `HOSTNAME=127.0.0.1` روی Node اجرا شد و smoke برای هر ۱۰ صفحه، `/healthz` و دو asset HTTP 200 گرفت. unit روی VM واقعی/systemd service manager اجرا نشده است.
 - **مرز:** این صرفاً راه‌اندازی داخلی/آزمایشی است؛ API اجرا/متصل نمی‌شود، دادهٔ واقعی مجاز نیست و reverse proxy، TLS، دامنه، firewall، backup/restore، پایش، rollback و پذیرش تولید هنوز تعریف/آزمون نشده‌اند. S09 همچنان تا تأییدهای رسمی مسدود است.
@@ -184,6 +184,6 @@
 
 ### وضعیت مرحله جاری و گام بعدی
 
-S08 و S13–S19 کامل شده‌اند؛ S19 راهنمای Ubuntu/Debian VM، unit نمونهٔ systemd و دسترسی داخلی از SSH tunnel را فراهم کرد؛ syntax unit در local و CI معتبر است. نصب روی VM واقعی انجام نشده و نسخهٔ دقیق توزیع/Node، وجود و نسخهٔ systemd، source/release و مسئول deploy هنوز تأیید نشده‌اند؛ دسترسی عمومی، reverse proxy و TLS خارج از مسیر داخلی انتخاب‌شده‌اند. S14 standalone artifact را ساخت، S15 smoke تکرارپذیر، S16 liveness-only، و S17–S18 CI و dependency audit را افزودند. وب همچنان دمو و حافظه‌ای است و API فقط health دارد. S09 (برش سازمان/کارکنان) همچنان آغازنشده است: ADR-0002 پیشنهادی/تأییدنشده است و منبع HR، ساختار رسمی، scope/دسترسی و معیارهای پذیرش باید با مالکان صلاحیت‌دار روشن شوند. `docs/S09_READINESS_CHECKLIST.md` پرسش‌ها را بدون انتخاب گزینه یا وضع سیاست جمع می‌کند.
+S08 و S13–S19 کامل شده‌اند؛ S19 راهنمای Ubuntu 24.04، Node.js 22.x و SSH tunnel داخلی را فراهم کرد؛ syntax unit در local و CI معتبر است. نصب روی VM واقعی انجام نشده و وجود/نسخهٔ systemd، source/release و مسئول deploy باید روی میزبان تأیید شوند؛ دسترسی عمومی، reverse proxy و TLS خارج از مسیر داخلی انتخاب‌شده‌اند. S14 standalone artifact را ساخت، S15 smoke تکرارپذیر، S16 liveness-only، و S17–S18 CI و dependency audit را افزودند. وب همچنان دمو و حافظه‌ای است و API فقط health دارد. S09 (برش سازمان/کارکنان) همچنان آغازنشده است: ADR-0002 پیشنهادی/تأییدنشده است و منبع HR، ساختار رسمی، scope/دسترسی و معیارهای پذیرش باید با مالکان صلاحیت‌دار روشن شوند. `docs/S09_READINESS_CHECKLIST.md` پرسش‌ها را بدون انتخاب گزینه یا وضع سیاست جمع می‌کند.
 
-تا دریافت تصمیم‌های مکتوب، DB/ORM/migration یا API کسب‌وکاری و وابسته به نقش/سازمان اضافه نشود. راهنمای Linux VM در `docs/VM_DEPLOYMENT.md` برای اجرای داخلی است؛ پیش از اجرای روی VM واقعی باید distro و systemd، نصب Node، مسیر source/release و مسئول deploy تأیید شوند؛ پیش از دسترسی عمومی نیز reverse proxy/TLS/firewall، پایش، rollback و مسئولیت عملیاتی باید مشخص و آزموده شوند. برای آغاز S09 نیز چک‌لیست با مالکان صلاحیت‌دار تکمیل، تصمیم‌های S07/ADR-0002 تثبیت و دامنه/معیار پذیرش S09 تعیین شود.
+تا دریافت تصمیم‌های مکتوب، DB/ORM/migration یا API کسب‌وکاری و وابسته به نقش/سازمان اضافه نشود. راهنمای Linux VM در `docs/VM_DEPLOYMENT.md` برای اجرای داخلی است؛ پیش از اجرای واقعی، preflight روی میزبان باید Ubuntu 24.04، Node.js 22.x و systemd فعال را تأیید کند و مسیر source/release و مسئول deploy نیز مشخص باشند. پیش از دسترسی عمومی، reverse proxy/TLS/firewall، پایش، rollback و مسئولیت عملیاتی باید جداگانه تصویب و آزموده شوند. برای آغاز S09 نیز چک‌لیست با مالکان صلاحیت‌دار تکمیل، تصمیم‌های S07/ADR-0002 تثبیت و دامنه/معیار پذیرش S09 تعیین شود.
