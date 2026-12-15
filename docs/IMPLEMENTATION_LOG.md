@@ -36,7 +36,7 @@
 | S17 | CI خودکار و مستقل از پلتفرم | انجام‌شده؛ CI موفق | GitHub Actions lint/typecheck/test/build و smoke standalone را با action runtimeهای Node 24 اجرا کرد؛ deployment یا release ندارد. |
 | S18 | بررسی آسیب‌پذیری وابستگی‌ها در CI | انجام‌شده؛ audit موفق | `npm audit --audit-level=high` در CI اجرا شد؛ audit محلی lockfile فعلی صفر آسیب‌پذیری گزارش کرد و این بررسی جایگزین آزمون نفوذ نیست. |
 | S19 | مبنای اجرای وب روی Linux VM | انجام‌شده؛ پیکربندی نمونه | Ubuntu 24.04، Node 22.x و SSH tunnel داخلی طبق پاسخ کاربر ثبت شد؛ unit/runbook در local و CI اعتبارسنجی شدند، اما روی VM واقعی اجرا نشده‌اند. |
-| S20 | بسته‌بندی release آزمایشی VM | در حال اعتبارسنجی | tarball و checksum از standalone ساخته و در CI artifact می‌شوند؛ هنوز release artifact اجرا/دانلود یا روی VM نصب نشده است. |
+| S20 | بسته‌بندی release آزمایشی VM | انجام‌شده؛ artifact CI آماده | tarball و checksum ساخته، از حالت extract smoke شده و در GitHub Actions برای ۱۴ روز upload شدند؛ روی VM واقعی نصب نشده‌اند. |
 
 ## سابقه کارهای ثبت‌شده
 
@@ -164,9 +164,9 @@
 ### S20 — بسته‌بندی artifact قابل‌انتقال برای VM
 
 - `deploy/linux/package-web.sh` و فرمان `npm run package:web` tarball می‌سازند که فقط standalone runtime، smoke script، unit systemd و runbook را دارد؛ نام artifact بر اساس commit است، SHA-256 تولید می‌شود و بسته‌بندی فقط از working tree تمیز با Node 22.x مجاز است.
-- CI پس از build و smoke، artifact را برای push/workflow_dispatch در GitHub Actions با retention چهارده‌روزه upload می‌کند؛ pull request آن را package/test می‌کند اما upload نمی‌کند. هیچ خودکارسازی deploy وجود ندارد.
-- فایل‌های خروجی در `dist/` نادیده گرفته می‌شوند و وارد Git نمی‌شوند. این artifact فقط demo داخلی است؛ قبل از اجرا باید checksum بررسی و preflight Ubuntu 24.04 روی VM انجام شود.
-- اجرای packaging و smoke روی tarball جابه‌جاشده باید در CI تأیید شود؛ نصب روی VM واقعی همچنان انجام نشده است.
+- CI پس از build، tarball را extract و smoke می‌کند؛ اجرای `49632989130` برای commit `63a14ec` موفق شد و artifact `ebi-web-demo-63a14ec33c5fd43385efb8368ff83bceae0d8943` همراه checksum برای ۱۴ روز upload شد. pull request آن را package/test می‌کند اما upload نمی‌کند.
+- فایل‌های خروجی در `dist/` نادیده گرفته می‌شوند و وارد Git نمی‌شوند. این artifact فقط demo داخلی است؛ قبل از اجرا باید checksum بررسی و preflight Ubuntu 24.04 روی VM انجام شود. هیچ خودکارسازی deploy وجود ندارد.
+- **مرز:** artifact از مسیر relocated در CI smoke شد؛ نصب روی VM واقعی انجام نشده، و artifact تأیید production یا مجوز استفاده از دادهٔ واقعی نیست.
 
 ## اصول ثابت و مرزهای دامنه
 
@@ -192,6 +192,6 @@
 
 ### وضعیت مرحله جاری و گام بعدی
 
-S08 و S13–S19 کامل شده‌اند؛ S20 بسته‌بندی artifact آزمایشی VM را آماده می‌کند و در انتظار CI نهایی است. S19 راهنمای Ubuntu 24.04، Node.js 22.x و SSH tunnel داخلی را فراهم کرد؛ syntax unit در local و CI معتبر است. نصب روی VM واقعی انجام نشده و preflight، systemd، source/release و مسئول deploy باید روی میزبان تأیید شوند؛ دسترسی عمومی، reverse proxy و TLS خارج از مسیر داخلی انتخاب‌شده‌اند. S14 standalone artifact را ساخت، S15 smoke تکرارپذیر، S16 liveness-only، و S17–S18 CI و dependency audit را افزودند. وب همچنان دمو و حافظه‌ای است و API فقط health دارد. S09 (برش سازمان/کارکنان) همچنان آغازنشده است: ADR-0002 پیشنهادی/تأییدنشده است و منبع HR، ساختار رسمی، scope/دسترسی و معیارهای پذیرش باید با مالکان صلاحیت‌دار روشن شوند. `docs/S09_READINESS_CHECKLIST.md` پرسش‌ها را بدون انتخاب گزینه یا وضع سیاست جمع می‌کند.
+S08 و S13–S20 کامل شده‌اند؛ CI یک artifact آزمایشی Ubuntu VM ساخته، checksum را بررسی و نسخهٔ extract‌شده را smoke کرده است. S19 راهنمای Ubuntu 24.04، Node.js 22.x و SSH tunnel داخلی را فراهم کرد؛ syntax unit در local و CI معتبر است. نصب روی VM واقعی انجام نشده و preflight، systemd، source/release و مسئول deploy باید روی میزبان تأیید شوند؛ دسترسی عمومی، reverse proxy و TLS خارج از مسیر داخلی انتخاب‌شده‌اند. S14 standalone artifact را ساخت، S15 smoke تکرارپذیر، S16 liveness-only، و S17–S18 CI و dependency audit را افزودند. وب همچنان دمو و حافظه‌ای است و API فقط health دارد. S09 (برش سازمان/کارکنان) همچنان آغازنشده است: ADR-0002 پیشنهادی/تأییدنشده است و منبع HR، ساختار رسمی، scope/دسترسی و معیارهای پذیرش باید با مالکان صلاحیت‌دار روشن شوند. `docs/S09_READINESS_CHECKLIST.md` پرسش‌ها را بدون انتخاب گزینه یا وضع سیاست جمع می‌کند.
 
 تا دریافت تصمیم‌های مکتوب، DB/ORM/migration یا API کسب‌وکاری و وابسته به نقش/سازمان اضافه نشود. راهنمای Linux VM در `docs/VM_DEPLOYMENT.md` برای اجرای داخلی است؛ پیش از اجرای واقعی، preflight روی میزبان باید Ubuntu 24.04، Node.js 22.x و systemd فعال را تأیید کند و مسیر source/release و مسئول deploy نیز مشخص باشند. پیش از دسترسی عمومی، reverse proxy/TLS/firewall، پایش، rollback و مسئولیت عملیاتی باید جداگانه تصویب و آزموده شوند. برای آغاز S09 نیز چک‌لیست با مالکان صلاحیت‌دار تکمیل، تصمیم‌های S07/ADR-0002 تثبیت و دامنه/معیار پذیرش S09 تعیین شود.
