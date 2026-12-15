@@ -118,7 +118,7 @@
 - نام/قرارداد منبع و متولی، جزئیات مصوب PostgreSQL، نام/protocol/metadata هویت، متن ماتریس، allowlist نهایی، Audit/retention و معیار پذیرش هنوز در workspace نیستند. migration، business API یا اتصال IdP اضافه نشد.
 - به درخواست کاربر، `packages/contracts/src/directory.ts` pure `validateOrganizationSnapshot`، `validateDirectorySnapshot` و `buildOrganizationForest` را اضافه کرد: ساختار واحدها را بررسی و فقط از snapshot معتبر forest مرتب می‌سازد. خطاها فقط index/نام فیلد می‌دهند و شناسهٔ خام را برنمی‌گردانند. هیچ فیلد رسمی، قاعدهٔ زمانی یا permission جدید تعیین نمی‌شود؛ آزمون‌ها فقط دادهٔ مصنوعی‌اند.
 - صفحهٔ `apps/web/app/organization/page.tsx` اکنون درخت دمو را با `buildOrganizationForest` می‌سازد، به‌جای پیمایش مستقل آرایهٔ واحدها. اگر snapshot نامعتبر باشد، forest ناقص رندر نمی‌شود و پیام عمومیِ بدون شناسه نشان داده می‌شود. این اتصال فقط به state نمایشی/حافظه‌ای است و مرز دسترسی، منبع واقعی یا اتصال API محسوب نمی‌شود.
-- پس از این اتصال محلی، `npm test` با ۳۴/۳۴ (۱۷ contracts + ۱۷ API)، `npm run lint`، `npm run typecheck` و `npm run build` همگی موفق شدند. CI run `49643412746` برای commit پیشینِ builder-only موفق بود؛ گام اتصال صفحه هنوز باید در CI همین شاخه نیز بررسی شود.
+- پس از این اتصال محلی، `npm test` با ۳۴/۳۴ (۱۷ contracts + ۱۷ API)، `npm run lint`، `npm run typecheck` و `npm run build` همگی موفق شدند. CI run `49644225940` روی commit `e200184` نیز lint، typecheck، آزمون‌ها، build، audit، syntax واحد systemd و بسته‌بندی/smoke artifact VM را با موفقیت گذراند.
 - S09 در حال انجام است **در حد قرارداد ساختاری و نمایش درخت دمو**؛ برش عملیاتی همچنان پشت گیت تصمیم‌هاست. پس از دریافت جزئیات و ثبت مرجع می‌توان DB/API read-only را آغاز کرد.
 
 ### S13 — نمونه ویرایشگر متن نامه (فقط دمو)
