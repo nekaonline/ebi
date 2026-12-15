@@ -1,0 +1,35 @@
+{
+  "name": "@ebi/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node dist/main.js",
+    "start:dev": "npm run build && concurrently --kill-others-on-fail --names compile,api --prefix-colors yellow,cyan \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch dist/main.js\"",
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit -p tsconfig.build.json",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.0",
+    "@nestjs/config": "12.1.1",
+    "@nestjs/core": "12.7.0",
+    "@nestjs/platform-express": "12.7.0",
+    "@nestjs/throttler": "6.8.0",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "helmet": "9.0.0",
+    "jose": "^6.3.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.19.0",
+    "concurrently": "^10.1.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.1",
+    "typescript": "6.0.3"
+  }
+}
