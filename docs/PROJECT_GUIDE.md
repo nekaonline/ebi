@@ -687,7 +687,7 @@ POST   /api/v1/attendance/events:ingest
 
 ### پیاده‌سازی موجود
 
-- `apps/web` — Next.js App Router، React و TypeScript با رابط فارسی/RTL؛ صفحه نامه‌ها نمونه TipTap برای ویرایش rich text دارد که JSON را فقط در state مرورگر نگه می‌دارد و قالب رسمی/PDF تولید نمی‌کند؛ `/healthz` فقط liveness process را نشان می‌دهد؛ خروجی standalone وب نیز فقط به‌عنوان artifact Node smoke شده، نه استقرار واقعی یا production approval؛
+- `apps/web` — Next.js App Router، React و TypeScript با رابط فارسی/RTL؛ صفحه نامه‌ها نمونه TipTap برای ویرایش rich text دارد که JSON را فقط در state مرورگر نگه می‌دارد و قالب رسمی/PDF تولید نمی‌کند؛ `/healthz` فقط liveness process را نشان می‌دهد؛ خروجی standalone وب روی Node smoke شده و [راهنمای اجرای Linux VM](./VM_DEPLOYMENT.md) و unit نمونهٔ systemd دارد، اما روی VM واقعی deploy یا برای production تأیید نشده است؛
 - `apps/api` — اسکلت NestJS با مسیر health check نسخه‌دار و bearer JWT/OIDC verifier قابل پیکربندی؛ Helmet، CORS دقیق، rate limit و اعتبارسنجی ورودی؛ وب هنوز به API وصل نیست؛
 - `packages/contracts` — قراردادهای TypeScript برای ساختار، کارکنان/حساب، تخصیص نقش و اقدام نیابتی؛ اعتبارسنج سلسله‌مراتب و ارزیاب سیاست خالص دارد، اما به احراز هویت، persistence یا endpoint وصل نیست؛
 - صفحه‌های میزکار، ساختار سازمانی، کارکنان، نامه‌ها و قالب‌ها، گردش کار، مرخصی، حضور و غیاب، تقویم شیفت، گزارش‌ها و تنظیمات؛
@@ -728,7 +728,7 @@ WEB_BASE_URL=http://127.0.0.1:3001 npm run smoke:web  # در ترمینال دی
 
 ### گام‌های بعدی مهندسی
 
-طبق دفتر اجرا، S08 و S13–S16 کامل‌اند؛ S13 فقط ویرایشگر نامه در حافظه مرورگر است، S14 standalone artifact وب را روی Node بسته‌بندی کرد، S15 smoke تکرارپذیر و S16 liveness-only `/healthz` را اضافه کردند؛ هیچ‌کدام deployment واقعی نیستند. S09 (برش سازمان/کارکنان) هنوز فقط نامزد مرحله بعد است، نه کار آغازشده. تا زمانی که ADR-0002 و تصمیم‌های DBA/محصول/امنیت درباره persistence، منبع HR، ساختار سازمانی و scope/دسترسی تأیید نشده‌اند، migration، API کسب‌وکاری یا IdP/claim mapping دانشگاه را فرض یا اضافه نکنید. برای گردآوری تصمیم‌ها بدون پیش‌فرض از [چک‌لیست آمادگی S09](./S09_READINESS_CHECKLIST.md) استفاده کنید؛ تکمیل فرم به‌تنهایی تأیید نیست.
+طبق دفتر اجرا، S08 و S13–S18 کامل‌اند و S19 مبنای اجرای داخلی روی Linux VM را آماده می‌کند؛ VM هدف انتخاب شده اما deployment واقعی انجام نشده است. S13 فقط ویرایشگر نامه در حافظه مرورگر است، S14 standalone artifact وب را روی Node بسته‌بندی کرد، S15 smoke تکرارپذیر و S16 liveness-only `/healthz` را اضافه کردند. S09 (برش سازمان/کارکنان) هنوز فقط نامزد مرحله بعد است، نه کار آغازشده. تا زمانی که ADR-0002 و تصمیم‌های DBA/محصول/امنیت درباره persistence، منبع HR، ساختار سازمانی و scope/دسترسی تأیید نشده‌اند، migration، API کسب‌وکاری یا IdP/claim mapping دانشگاه را فرض یا اضافه نکنید. برای گردآوری تصمیم‌ها بدون پیش‌فرض از [چک‌لیست آمادگی S09](./S09_READINESS_CHECKLIST.md) استفاده کنید؛ تکمیل فرم به‌تنهایی تأیید نیست.
 
 1. دریافت/تأیید چارت رسمی سازمانی، تعریف نقش‌ها و ماتریس مجوز هر عمل؛
 2. انتخاب و ثبت تصمیم‌های معماری احراز هویت، PostgreSQL، ORM و migrationها؛ سپس طراحی مدل داده و APIهای نسخه‌دار با داده مصنوعی؛
