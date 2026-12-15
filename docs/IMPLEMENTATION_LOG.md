@@ -34,6 +34,7 @@
 | S15 | smoke تکرارپذیر artifact وب | انجام‌شده؛ فقط کنترل فنی | اسکریپت Node مسیرهای UI، headerهای پایه و assetهای CSS/JS را بررسی می‌کند؛ به معنی deployment یا پذیرش production نیست. |
 | S16 | liveness وب برای runtime probes | انجام‌شده؛ فقط liveness | `/healthz` حداقل پاسخ زنده‌بودن می‌دهد؛ هیچ dependency، DB یا آمادگی کسب‌وکاری را بررسی نمی‌کند. |
 | S17 | CI خودکار و مستقل از پلتفرم | انجام‌شده؛ CI موفق | GitHub Actions lint/typecheck/test/build و smoke standalone را با action runtimeهای Node 24 اجرا کرد؛ deployment یا release ندارد. |
+| S18 | بررسی آسیب‌پذیری وابستگی‌ها در CI | در انتظار اجرای CI | `npm audit --audit-level=high` به pipeline افزوده شد؛ بررسی dependency advisory است و جایگزین آزمون نفوذ نیست. |
 
 ## سابقه کارهای ثبت‌شده
 
@@ -145,6 +146,12 @@
 - اجرای نخست GitHub Actions (`49623625652`) موفق شد، اما runner هشدار داد actionهای v4 با runtime قدیمی Node 20 اجرا می‌شوند. `actions/checkout@v7` و `actions/setup-node@v7` که از `node24` استفاده می‌کنند جایگزین شدند؛ اجرای دوم (`49623917543`) lint، typecheck، test، build و smoke را با موفقیت و بدون هشدار Node 20 گذراند. YAML و shell script نیز محلی parse شدند.
 - workflow فقط کنترل کیفیت است: secret لازم ندارد، image نمی‌سازد و چیزی deploy یا release نمی‌کند.
 
+### S18 — dependency audit در CI
+
+- پس از `npm ci`، workflow دستور `npm audit --audit-level=high` را اجرا می‌کند تا advisoryهای high/critical در درخت وابستگی lockfile، pipeline را fail کنند.
+- اجرای محلی audit روی lockfile فعلی: صفر آسیب‌پذیری گزارش شد. اجرای CI با این مرحله پس از push باید تأیید شود.
+- **مرز:** این فقط audit وابستگی‌هاست؛ تحلیل کد، بررسی مجوزها، threat modeling یا آزمون نفوذ نیست و نتیجه‌اش production approval محسوب نمی‌شود.
+
 ## اصول ثابت و مرزهای دامنه
 
 - هیچ اتصال به HIS یا نگهداری/پردازش داده بالینی بیمار در دامنه فعلی اضافه نشود.
@@ -169,6 +176,6 @@
 
 ### وضعیت مرحله جاری و گام بعدی
 
-S08 و S13–S17 کامل شده‌اند؛ CI هدف‌خنثی با runtimeهای Node 24 نیز موفق است. S14 فقط artifact standalone وب را با Node در حالت build تولیدی آزمود، S15 smoke تکرارپذیر و S16 liveness-only را فراهم کردند؛ Docker/OCI و هیچ محیط میزبانی/استقراری انتخاب یا تأیید نشده است. وب همچنان دمو و حافظه‌ای است و API فقط health دارد. S09 (برش سازمان/کارکنان) همچنان آغازنشده است: ADR-0002 پیشنهادی/تأییدنشده است و منبع HR، ساختار رسمی، scope/دسترسی و معیارهای پذیرش باید با مالکان صلاحیت‌دار روشن شوند. `docs/S09_READINESS_CHECKLIST.md` پرسش‌ها را بدون انتخاب گزینه یا وضع سیاست جمع می‌کند.
+S08 و S13–S17 کامل شده‌اند؛ S18 با افزودن dependency audit در CI در انتظار اجرای remote است. CI هدف‌خنثی با runtimeهای Node 24 موفق است. S14 فقط artifact standalone وب را با Node در حالت build تولیدی آزمود، S15 smoke تکرارپذیر و S16 liveness-only را فراهم کردند؛ Docker/OCI و هیچ محیط میزبانی/استقراری انتخاب یا تأیید نشده است. وب همچنان دمو و حافظه‌ای است و API فقط health دارد. S09 (برش سازمان/کارکنان) همچنان آغازنشده است: ADR-0002 پیشنهادی/تأییدنشده است و منبع HR، ساختار رسمی، scope/دسترسی و معیارهای پذیرش باید با مالکان صلاحیت‌دار روشن شوند. `docs/S09_READINESS_CHECKLIST.md` پرسش‌ها را بدون انتخاب گزینه یا وضع سیاست جمع می‌کند.
 
 تا دریافت تصمیم‌های مکتوب، DB/ORM/migration یا API کسب‌وکاری و وابسته به نقش/سازمان اضافه نشود. برای استقرار واقعی، ابتدا target runtime/hosting و مسئولیت عملیاتی باید تعیین شوند؛ برای آغاز S09 نیز چک‌لیست با مالکان صلاحیت‌دار تکمیل، تصمیم‌های S07/ADR-0002 تثبیت و دامنه/معیار پذیرش S09 تعیین شود.
