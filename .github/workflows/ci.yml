@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Validate monorepo and standalone web
+    name: Validate monorepo and VM artifact
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -54,31 +54,67 @@ jobs:
           install -D -m 0644 deploy/systemd/ebi-web.service.example /tmp/ebi-web.service
           systemd-analyze verify /tmp/ebi-web.service
 
-      - name: Smoke-test production standalone web
+      - name: Package Ubuntu VM demo artifact
+        run: npm run package:web
+
+      - name: Smoke-test packaged VM artifact
         shell: bash
         run: |
           set -euo pipefail
-          NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3001 npm run start:standalone --workspace @ebi/web > /tmp/ebi-web-ci.log 2>&1 &
+          archive="$(find dist -maxdepth 1 -type f -name 'ebi-web-demo-*.tar.gz' -print -quit)"
+          if [ -z "$archive" ]; then
+            echo "Packaged VM artifact was not found." >&2
+            exit 1
+          fi
+          (
+            cd "$(dirname "$archive")"
+            sha256sum --check "$(basename "$archive").sha256"
+          )
+
+          release_dir="$(mktemp -d)"
+          server_pid=""
+          cleanup() {
+            if [ -n "$server_pid" ]; then
+              kill "$server_pid" 2>/dev/null || true
+              wait "$server_pid" 2>/dev/null || true
+            fi
+            rm -rf "$release_dir"
+          }
+          trap cleanup EXIT
+
+          tar -xzf "$archive" -C "$release_dir"
+          NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3002 node "$release_dir/apps/web/.next/standalone/apps/web/server.js" > /tmp/ebi-packaged-web-ci.log 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
 
           ready=0
           for _ in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:3001/healthz > /dev/null; then
+            if curl --silent --fail http://127.0.0.1:3002/healthz > /dev/null; then
               ready=1
               break
             fi
             if ! kill -0 "$server_pid" 2>/dev/null; then
-              cat /tmp/ebi-web-ci.log
+              cat /tmp/ebi-packaged-web-ci.log
               exit 1
             fi
             sleep 1
           done
 
           if [ "$ready" -ne 1 ]; then
-            cat /tmp/ebi-web-ci.log
-            echo "Standalone web did not become ready within 30 seconds." >&2
+            cat /tmp/ebi-packaged-web-ci.log
+            echo "Packaged standalone web did not become ready within 30 seconds." >&2
             exit 1
           fi
 
-          WEB_BASE_URL=http://127.0.0.1:3001 npm run smoke:web
+          WEB_BASE_URL=http://127.0.0.1:3002 node "$release_dir/apps/web/scripts/smoke-standalone.mjs"
+
+      - name: Upload Ubuntu VM demo artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ebi-web-demo-${{ github.sha }}
+          path: |
+            dist/ebi-web-demo-*.tar.gz
+            dist/ebi-web-demo-*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

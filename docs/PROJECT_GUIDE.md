@@ -720,15 +720,16 @@ npm run typecheck  # typecheck قراردادها، وب و API
 npm test           # قراردادهای دامنه + آزمون verifier/guard/config API؛ نه آزمون endpointهای کسب‌وکاری
 npm run build      # build قراردادها، وب و API
 npm run build:web  # standalone artifact وب؛ برای smoke غیرعملیاتی
+npm run package:web # بعد از build روی working tree تمیز؛ tarball آزمایشی در dist/
 NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3001 npm run start:standalone --workspace @ebi/web
 WEB_BASE_URL=http://127.0.0.1:3001 npm run smoke:web  # در ترمینال دیگر، پس از start
 ```
 
-در آخرین بررسی این شاخه، ۲۷ آزمون خودکار (۱۰ قرارداد دامنه و ۱۷ auth/config API)، lint، typecheck و build هر سه workspace موفق بوده‌اند و health check پاسخ HTTP 200 داده است. `npm run smoke:web` نیز در برابر standalone با حالت production ده مسیر UI، `/healthz` liveness-only، دو asset استاتیک و پنج header پایه را بررسی می‌کند. `.github/workflows/ci.yml` همین کنترل‌ها، `npm audit --audit-level=high` و syntax check برای unit نمونهٔ systemd را اجرا می‌کند؛ اجرای فعلی شاخه موفق بوده و workflow deployment انجام نمی‌دهد. این کنترل‌ها جای آزمون endpointهای کسب‌وکاری، ارزیابی امنیت مستقل، تست بار، deployment واقعی و پذیرش دانشگاه را نمی‌گیرند.
+در آخرین بررسی این شاخه، ۲۷ آزمون خودکار (۱۰ قرارداد دامنه و ۱۷ auth/config API)، lint، typecheck و build هر سه workspace موفق بوده‌اند و health check پاسخ HTTP 200 داده است. `npm run smoke:web` نیز در برابر standalone با حالت production ده مسیر UI، `/healthz` liveness-only، دو asset استاتیک و پنج header پایه را بررسی می‌کند. `.github/workflows/ci.yml` همین کنترل‌ها، `npm audit --audit-level=high`، syntax check واحد systemd و بسته‌بندی tarball را اجرا می‌کند؛ artifact برای pushهای موفق در GitHub Actions چهارده روز در دسترس است و workflow هیچ deploymentی انجام نمی‌دهد. این کنترل‌ها جای آزمون endpointهای کسب‌وکاری، ارزیابی امنیت مستقل، تست بار، deployment واقعی و پذیرش دانشگاه را نمی‌گیرند.
 
 ### گام‌های بعدی مهندسی
 
-طبق دفتر اجرا، S08 و S13–S18 کامل‌اند و S19 مبنای اجرای داخلی روی Ubuntu 24.04 Linux VM، Node.js 22.x و SSH tunnel را آماده می‌کند؛ VM هدف انتخاب شده اما deployment واقعی انجام نشده است. S13 فقط ویرایشگر نامه در حافظه مرورگر است، S14 standalone artifact وب را روی Node بسته‌بندی کرد، S15 smoke تکرارپذیر و S16 liveness-only `/healthz` را اضافه کردند. S09 (برش سازمان/کارکنان) هنوز فقط نامزد مرحله بعد است، نه کار آغازشده. تا زمانی که ADR-0002 و تصمیم‌های DBA/محصول/امنیت درباره persistence، منبع HR، ساختار سازمانی و scope/دسترسی تأیید نشده‌اند، migration، API کسب‌وکاری یا IdP/claim mapping دانشگاه را فرض یا اضافه نکنید. برای گردآوری تصمیم‌ها بدون پیش‌فرض از [چک‌لیست آمادگی S09](./S09_READINESS_CHECKLIST.md) استفاده کنید؛ تکمیل فرم به‌تنهایی تأیید نیست.
+طبق دفتر اجرا، S08 و S13–S19 کامل‌اند؛ S20 بسته‌بندی artifact آزمایشی Ubuntu 24.04 VM را اضافه می‌کند و در انتظار اعتبارسنجی CI است. VM هدف انتخاب شده اما deployment واقعی انجام نشده است. S13 فقط ویرایشگر نامه در حافظه مرورگر است، S14 standalone artifact وب را روی Node بسته‌بندی کرد، S15 smoke تکرارپذیر و S16 liveness-only `/healthz` را اضافه کردند. S09 (برش سازمان/کارکنان) هنوز فقط نامزد مرحله بعد است، نه کار آغازشده. تا زمانی که ADR-0002 و تصمیم‌های DBA/محصول/امنیت درباره persistence، منبع HR، ساختار سازمانی و scope/دسترسی تأیید نشده‌اند، migration، API کسب‌وکاری یا IdP/claim mapping دانشگاه را فرض یا اضافه نکنید. برای گردآوری تصمیم‌ها بدون پیش‌فرض از [چک‌لیست آمادگی S09](./S09_READINESS_CHECKLIST.md) استفاده کنید؛ تکمیل فرم به‌تنهایی تأیید نیست.
 
 1. دریافت/تأیید چارت رسمی سازمانی، تعریف نقش‌ها و ماتریس مجوز هر عمل؛
 2. انتخاب و ثبت تصمیم‌های معماری احراز هویت، PostgreSQL، ORM و migrationها؛ سپس طراحی مدل داده و APIهای نسخه‌دار با داده مصنوعی؛
