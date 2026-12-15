@@ -49,6 +49,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Validate systemd unit syntax
+        run: |
+          install -D -m 0644 deploy/systemd/ebi-web.service.example /tmp/ebi-web.service
+          systemd-analyze verify /tmp/ebi-web.service
+
       - name: Smoke-test production standalone web
         shell: bash
         run: |

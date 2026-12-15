@@ -1,24 +1,33 @@
 # اجرای محدود وب روی ماشین مجازی Linux
 
 **وضعیت:** راهنمای استقرار داخلی/آزمایشی؛ نه مجوز بهره‌برداری production.
-**هدف فعلی:** اجرای artifact مستقل Next.js زیر systemd روی VM لینوکس، فقط روی loopback.
-**محدودیت مهم:** رابط هنوز دادهٔ مصنوعی و state حافظه‌ای دارد؛ API هنوز فقط health check دارد. دادهٔ واقعی کارکنان وارد نکنید.
+**هدف فعلی:** VM از خانوادهٔ Ubuntu/Debian؛ نمونهٔ unit برای systemd است و وجود/نسخهٔ systemd باید روی میزبان بررسی شود. اجرای artifact مستقل Next.js فقط روی loopback و دسترسی داخلی از SSH tunnel است.
+**محدودیت مهم:** نسخهٔ دقیق توزیع/Node و نصب روی VM هنوز تأیید نشده است. رابط هنوز دادهٔ مصنوعی و state حافظه‌ای دارد؛ API هنوز فقط health check دارد. دادهٔ واقعی کارکنان وارد نکنید.
 
 ## مرز و پیش‌نیازها
 
-- این راهنما برای Linux دارای systemd و Node.js 22.x است. Node را به‌شکل system-wide و از منبع تأییدشدهٔ سازمان نصب کنید؛ نصب با nvm داخل home برای این unit مناسب نیست.
+- هدف انتخاب‌شده Ubuntu/Debian است؛ نمونهٔ این راهنما به systemd متکی است، پس وجود و نسخهٔ آن را روی VM تأیید کنید. نسخهٔ دقیق توزیع نیز هنوز مشخص نشده. Node.js 22.x را به‌شکل system-wide و از منبع تأییدشدهٔ سازمان نصب کنید؛ نصب با nvm داخل home برای این unit مناسب نیست.
 - مسیر نمونهٔ release برابر `/opt/ebi` است. اگر مسیر دیگری استفاده می‌شود، `WorkingDirectory`، `ExecStartPre`، `ReadWritePaths` و دستورهای پایین را هماهنگ تغییر دهید.
 - فقط یک revision بازبینی‌شده را کپی/build کنید؛ شاخهٔ فعال توسعه را بدون فرایند release تأییدشده در معرض کاربران قرار ندهید.
-- سرویس به `127.0.0.1:3001` bind می‌شود. پورت ۳۰۰۱ را در firewall عمومی باز نکنید. reverse proxy، دامنه، TLS و تنظیمات firewall در این مرحله انتخاب یا پیکربندی نشده‌اند.
+- سرویس به `127.0.0.1:3001` bind می‌شود؛ دسترسی موردنظر داخلی و از SSH tunnel است. پورت ۳۰۰۱ را در firewall عمومی باز نکنید. reverse proxy، دامنه و TLS در این مسیر داخلی پیکربندی نمی‌شوند.
 - فایل unit در [`deploy/systemd/ebi-web.service.example`](../deploy/systemd/ebi-web.service.example) نمونه است؛ اجرای واقعی روی VM در این محیط انجام نشده است.
 
 ## ساخت artifact و آماده‌سازی دسترسی
 
-با حساب deploy مجاز، source مربوط به revision بازبینی‌شده را در `/opt/ebi` قرار دهید. سپس:
+دستورها را از حساب deploy مجاز اجرا کنید، نه از shell ریشه. ابتدا گروه/حساب سرویس و مسیر release را آماده کنید:
+
+```bash
+getent group ebi-web >/dev/null || sudo groupadd --system ebi-web
+getent passwd ebi-web >/dev/null || sudo useradd --system --gid ebi-web --no-create-home --shell /usr/sbin/nologin ebi-web
+sudo install -d -o "$USER" -g ebi-web -m 2750 /opt/ebi
+```
+
+source مربوط به یک revision بازبینی‌شده را با روش مصوب سازمان در `/opt/ebi` قرار دهید. سپس artifact را با Node.js 22.x بسازید:
 
 ```bash
 cd /opt/ebi
 node --version                 # باید 22.x باشد
+umask 0027
 npm ci
 npm run build:web
 ```
@@ -29,10 +38,9 @@ npm run build:web
 /opt/ebi/apps/web/.next/standalone/apps/web/server.js
 ```
 
-حساب سرویس بدون login را بسازید؛ اگر از قبل وجود دارد از ساخت دوباره صرف‌نظر کنید:
+پس از build، مالکیت و مجوزهای فایل‌ها را طوری تنظیم کنید که حساب سرویس فقط خواندن release و نوشتن cache را داشته باشد:
 
 ```bash
-getent passwd ebi-web >/dev/null || sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin ebi-web
 sudo chown -R "$USER":ebi-web /opt/ebi
 sudo find /opt/ebi -type d -exec chmod 2750 {} +
 sudo find /opt/ebi -type f -exec chmod g+r,o-rwx {} +
@@ -63,7 +71,7 @@ sudo journalctl -u ebi-web.service -n 100 --no-pager
 
 `/healthz` فقط زنده‌بودن process را اعلام می‌کند؛ DB یا وابستگی‌های دیگر را نمی‌سنجد. smoke تکرارپذیر صفحه‌ها، headerهای پایه و assetهای CSS/JS را نیز بررسی می‌کند.
 
-برای مشاهدهٔ موقت از ایستگاه کاری، در صورت مجازبودن SSH tunnel سازمانی می‌توان از این الگو استفاده کرد:
+برای مشاهدهٔ داخلی از ایستگاه کاری، از SSH tunnel مجاز سازمانی استفاده کنید؛ tunnel پورت سمت VM را به loopback محدود نگه می‌دارد:
 
 ```bash
 ssh -L 3001:127.0.0.1:3001 <account>@<vm-host>
