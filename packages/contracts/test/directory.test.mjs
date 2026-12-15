@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateDirectorySnapshot } from "../dist/index.js";
+import {
+  buildOrganizationForest,
+  validateDirectorySnapshot,
+  validateOrganizationSnapshot
+} from "../dist/index.js";
 
 const snapshot = {
   unitTypes: [
@@ -30,6 +34,53 @@ const snapshot = {
 
 test("accepts a structurally consistent synthetic directory snapshot", () => {
   assert.deepEqual(validateDirectorySnapshot(snapshot), []);
+  assert.deepEqual(validateOrganizationSnapshot(snapshot.units, snapshot.unitTypes), []);
+});
+
+test("builds an organization forest in source order without mutating input", () => {
+  const units = [
+    { id: "root-a", name: "ریشه مصنوعی الف", typeId: "hospital", parentId: null, active: true },
+    { id: "child-a1", name: "زیرواحد مصنوعی الف یک", typeId: "department", parentId: "root-a", active: true },
+    { id: "root-b", name: "ریشه مصنوعی ب", typeId: "hospital", parentId: null, active: true },
+    { id: "child-a2", name: "زیرواحد مصنوعی الف دو", typeId: "department", parentId: "root-a", active: true }
+  ];
+  const before = structuredClone(units);
+
+  const result = buildOrganizationForest(units, snapshot.unitTypes);
+
+  assert.equal(result.ok, true);
+  if (!result.ok) assert.fail("Expected a valid organization forest.");
+  assert.deepEqual(result.roots, [
+    {
+      unit: units[0],
+      children: [
+        { unit: units[1], children: [] },
+        { unit: units[3], children: [] }
+      ]
+    },
+    { unit: units[2], children: [] }
+  ]);
+  assert.notEqual(result.roots[0]?.unit, units[0]);
+  assert.deepEqual(units, before);
+});
+
+test("returns sanitized issues instead of a partial forest for invalid organization data", () => {
+  const result = buildOrganizationForest([{
+    id: "private-unit-id",
+    name: "واحد آزمایشی",
+    typeId: "unknown-type-id",
+    parentId: "private-parent-id",
+    active: true
+  }], snapshot.unitTypes);
+
+  assert.equal(result.ok, false);
+  if (result.ok) assert.fail("Expected malformed hierarchy to be rejected.");
+  assert.deepEqual(result.issues, [
+    { code: "unknown-unit-type", entity: "unit", index: 0, field: "typeId" },
+    { code: "missing-parent", entity: "unit", index: 0, field: "parentId" }
+  ]);
+  assert.equal(JSON.stringify(result.issues).includes("private-unit-id"), false);
+  assert.equal(JSON.stringify(result.issues).includes("private-parent-id"), false);
 });
 
 test("reports assignment references to missing employees and units", () => {
