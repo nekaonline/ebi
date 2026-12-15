@@ -5,13 +5,20 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
+    "postbuild": "node scripts/prepare-standalone.mjs",
     "start": "next start --hostname 0.0.0.0 --port 3000",
+    "start:standalone": "node .next/standalone/apps/web/server.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ebi/contracts": "0.1.0",
     "@fontsource/vazirmatn": "5.3.1",
+    "@tiptap/extension-placeholder": "^3.35.2",
+    "@tiptap/extension-text-align": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "jalaali-js": "^2.0.1",
     "lucide-react": "1.92.0",
     "next": "16.5.1",

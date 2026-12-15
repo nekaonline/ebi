@@ -1,6 +1,12 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
+const appDirectory = dirname(fileURLToPath(import.meta.url));
+
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: resolve(appDirectory, "../.."),
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@ebi/contracts"],

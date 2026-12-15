@@ -12,6 +12,7 @@
     "build:web": "npm run build:contracts && npm run build --workspace @ebi/web",
     "build:api": "npm run build:contracts && npm run build --workspace @ebi/api",
     "build:contracts": "npm run build --workspace @ebi/contracts",
+    "smoke:web": "node apps/web/scripts/smoke-standalone.mjs",
     "lint": "npm run lint --workspace @ebi/contracts && npm run lint --workspace @ebi/web && npm run lint --workspace @ebi/api",
     "lint:web": "npm run lint --workspace @ebi/web",
     "lint:api": "npm run lint --workspace @ebi/api",

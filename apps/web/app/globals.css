@@ -387,7 +387,21 @@ input, textarea, select { color: var(--ink); }
 .template-mini-caption { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 7px 8px; color: #677b84; font-size: 7px; }
 .letter-composer-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(230px, .8fr); gap: 20px; }
 .letter-form-column { display: flex; flex-direction: column; gap: 14px; }
-.letter-body-input { min-height: 150px; line-height: 1.9; }
+.letter-editor { overflow: hidden; border: 1px solid #e5ebed; border-radius: 10px; background: #fff; }
+.letter-editor-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 43px; padding: 6px 8px; border-bottom: 1px solid #edf1f2; background: #fbfcfc; }
+.letter-editor-tool-group { display: flex; align-items: center; gap: 3px; }
+.letter-editor-tool { width: 29px; height: 29px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #73858b; cursor: pointer; }
+.letter-editor-tool:hover:not(:disabled), .letter-editor-tool-active { border-color: #d9ece5; background: #eaf6f1; color: #167d6d; }
+.letter-editor-tool:disabled { color: #c0c9cc; cursor: not-allowed; }
+.letter-editor-toolbar-divider { width: 1px; height: 21px; background: #e6ecee; }
+.letter-editor-content { min-height: 198px; padding: 11px 12px; }
+.letter-rich-content { min-height: 174px; outline: none; color: #425965; font-size: 10px; line-height: 2; text-align: right; }
+.letter-rich-content > * { margin-top: 0; }
+.letter-rich-content h2 { margin-bottom: 8px; font-size: 13px; }
+.letter-rich-content h3 { margin-bottom: 7px; font-size: 11px; }
+.letter-rich-content ul, .letter-rich-content ol { padding-right: 21px; }
+.letter-rich-content p.is-editor-empty:first-child::before { float: right; height: 0; color: #aab5b9; content: attr(data-placeholder); pointer-events: none; }
+.letter-editor-caption { padding: 6px 10px; border-top: 1px solid #f0f3f4; background: #fcfdfd; color: #99a6ab; font-size: 7px; }
 .composer-footer { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding-top: 12px; border-top: 1px solid #edf1f2; }
 .composer-footer > span { display: flex; align-items: center; gap: 5px; color: #8c9b9a; font-size: 8px; }
 .composer-footer > span svg { color: #26917d; }
@@ -405,10 +419,11 @@ input, textarea, select { color: var(--ink); }
 .letter-paper-rule { height: 2px; margin: 11px 0; opacity: .8; }
 .letter-paper-meta { display: flex; justify-content: space-between; padding-bottom: 10px; color: #8c989e; }
 .letter-paper-preview p { margin: 8px 0; color: #546671; }
-.letter-paper-lines { display: flex; flex-direction: column; gap: 11px; margin-top: 17px; }
-.letter-paper-lines span { width: 100%; height: 1px; background: #eef1f2; }
-.letter-paper-lines span:nth-child(3) { width: 83%; }
-.letter-paper-lines span:nth-child(4) { width: 65%; }
+.letter-paper-body-preview { min-height: 72px; margin-top: 16px; color: #596b75; font-size: 7px; line-height: 2; }
+.letter-paper-body-preview .letter-rich-preview p { margin: 0 0 7px; color: inherit; }
+.letter-paper-body-preview .letter-rich-preview h2, .letter-paper-body-preview .letter-rich-preview h3 { margin: 8px 0 5px; color: #435965; font-size: 8px; }
+.letter-paper-body-preview .letter-rich-preview ul, .letter-paper-body-preview .letter-rich-preview ol { padding-right: 16px; }
+.letter-paper-placeholder { color: #a1aaae !important; }
 .letter-paper-sign { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 18px; }
 .letter-paper-sign strong { color: #50646f; font-size: 7px; }
 .letter-paper-sign small { color: #97a4aa; font-size: 6px; }
@@ -423,6 +438,12 @@ input, textarea, select { color: var(--ink); }
 .letter-detail-grid div { display: flex; flex-direction: column; gap: 3px; }
 .letter-detail-grid small { color: #9aa5ab; font-size: 8px; }
 .letter-detail-grid strong { color: #4e626d; font-size: 9px; font-weight: 600; }
+.letter-detail-body { display: flex; flex-direction: column; gap: 8px; padding: 11px; border: 1px solid #edf1f2; border-radius: 10px; background: #fff; }
+.letter-detail-body > strong { color: #6e8088; font-size: 8px; }
+.letter-detail-body > p { margin: 0; color: #97a3a9; font-size: 8px; }
+.letter-detail-body .letter-rich-preview { color: #51636d; font-size: 9px; line-height: 1.9; }
+.letter-detail-body .letter-rich-preview p { margin: 0 0 6px; }
+.letter-detail-body .letter-rich-preview ul, .letter-detail-body .letter-rich-preview ol { padding-right: 18px; }
 .timeline-list { display: flex; flex-direction: column; gap: 0; padding-right: 9px; }
 .timeline-list > div { min-height: 38px; display: flex; gap: 9px; position: relative; }
 .timeline-list > div::before { content: ""; width: 1px; position: absolute; top: 10px; bottom: -4px; right: 4px; background: #dfe9e6; }

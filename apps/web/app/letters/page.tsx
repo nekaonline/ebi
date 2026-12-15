@@ -1,20 +1,22 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import type { JSONContent } from "@tiptap/core";
 import { ArrowDownToLine, ArrowLeft, ArrowUpRight, FilePlus2, FileSignature, FileText, LayoutTemplate, Search, Send, ShieldCheck, Sparkles, X } from "lucide-react";
+import { LetterEditor, RichTextPreview } from "@/components/letter-editor";
 import { useAppData } from "@/components/app-providers";
-import { Button, FormField, MetricCard, Modal, PageHeading, SelectField, StatusPill, Surface, SurfaceHeading, TextAreaField, TextField } from "@/components/ui";
+import { Button, FormField, MetricCard, Modal, PageHeading, SelectField, StatusPill, Surface, SurfaceHeading, TextField } from "@/components/ui";
 import { faNumber } from "@/lib/format";
 
 type LetterTemplate = { id: string; name: string; center: string; type: string; accent: string; soft: string; mark: string };
-type Letter = { id: string; subject: string; recipient: string; sender: string; type: string; status: string; date: string; templateId: string; };
+type Letter = { id: string; subject: string; recipient: string; sender: string; type: string; status: string; date: string; templateId: string; body?: JSONContent | null; };
 
 const templates: LetterTemplate[] = [
-  { id: "buali", name: "سربرگ رسمی بوعلی‌سینا", center: "بیمارستان بوعلی‌سینا ساری", type: "رسمی · A4", accent: "#136f70", soft: "#e9f5f3", mark: "ب" },
-  { id: "university", name: "سربرگ ستاد دانشگاه", center: "دانشگاه علوم پزشکی مازندران", type: "رسمی · A4", accent: "#283c65", soft: "#edf1f8", mark: "د" },
-  { id: "imam", name: "سربرگ بیمارستان امام خمینی", center: "بیمارستان امام خمینی (ره) ساری", type: "اداری · A4", accent: "#537c61", soft: "#eef4ef", mark: "ا" },
-  { id: "razi", name: "سربرگ بیمارستان رازی", center: "بیمارستان رازی قائم‌شهر", type: "اداری · A4", accent: "#a26838", soft: "#faf2e9", mark: "ر" },
-  { id: "health", name: "سربرگ شبکه بهداشت", center: "شبکه بهداشت و درمان شهرستان ساری", type: "بهداشتی · A4", accent: "#4c7b9b", soft: "#edf5f8", mark: "ش" }
+  { id: "buali", name: "نمونه سربرگ بوعلی‌سینا", center: "بیمارستان بوعلی‌سینا ساری", type: "نمونه · A4", accent: "#136f70", soft: "#e9f5f3", mark: "ب" },
+  { id: "university", name: "نمونه سربرگ ستاد دانشگاه", center: "دانشگاه علوم پزشکی مازندران", type: "نمونه · A4", accent: "#283c65", soft: "#edf1f8", mark: "د" },
+  { id: "imam", name: "نمونه سربرگ بیمارستان امام خمینی", center: "بیمارستان امام خمینی (ره) ساری", type: "نمونه · A4", accent: "#537c61", soft: "#eef4ef", mark: "ا" },
+  { id: "razi", name: "نمونه سربرگ بیمارستان رازی", center: "بیمارستان رازی قائم‌شهر", type: "نمونه · A4", accent: "#a26838", soft: "#faf2e9", mark: "ر" },
+  { id: "health", name: "نمونه سربرگ شبکه بهداشت", center: "شبکه بهداشت و درمان شهرستان ساری", type: "نمونه · A4", accent: "#4c7b9b", soft: "#edf5f8", mark: "ش" }
 ];
 
 const initialLetters: Letter[] = [
@@ -37,7 +39,7 @@ export default function LettersPage() {
   const [subject, setSubject] = useState("");
   const [recipient, setRecipient] = useState("");
   const [letterType, setLetterType] = useState("صادره");
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState<JSONContent | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
 
   const visibleLetters = useMemo(() => letters.filter((letter) => {
@@ -48,8 +50,12 @@ export default function LettersPage() {
 
   const activeTemplate = templates.find((template) => template.id === templateId) ?? templates[0];
 
-  const openNewLetter = () => {
-    setTemplateId(defaultTemplate);
+  const openNewLetter = (selectedTemplate = defaultTemplate) => {
+    setTemplateId(selectedTemplate);
+    setSubject("");
+    setRecipient("");
+    setLetterType("صادره");
+    setContent(null);
     setNewOpen(true);
   };
 
@@ -64,19 +70,21 @@ export default function LettersPage() {
       type: letterType,
       status: "پیش‌نویس",
       date: "امروز",
-      templateId
+      templateId,
+      body: content
     };
     setLetters((current) => [newLetter, ...current]);
     setNewOpen(false);
     setSubject("");
     setRecipient("");
-    setContent("");
-    notify("پیش‌نویس نامه در داده نمایشی این نشست ایجاد شد.", "success");
+    setLetterType("صادره");
+    setContent(null);
+    notify("پیش‌نویس نامه در حافظه نمایشی همین نشست ایجاد شد.", "success");
   };
 
   return (
     <div className="page-stack">
-      <PageHeading eyebrow="مکاتبات اداری" title="نامه‌نگاری" description={`نامه‌های وارده، صادره و داخلی با قالب سربرگ ${selectedCenter?.name ?? "مرکز انتخاب‌شده"}.`} action={<><Button variant="secondary" onClick={() => setShowTemplates((value) => !value)}><LayoutTemplate size={16} /> قالب‌ها</Button><Button onClick={openNewLetter}><FilePlus2 size={17} /> نامه جدید</Button></>} />
+      <PageHeading eyebrow="مکاتبات اداری" title="نامه‌نگاری" description={`مرور داده‌های مصنوعی مکاتبات و ساخت پیش‌نویس نمایشی برای ${selectedCenter?.name ?? "مرکز انتخاب‌شده"}.`} action={<><Button variant="secondary" onClick={() => setShowTemplates((value) => !value)}><LayoutTemplate size={16} /> قالب‌ها</Button><Button onClick={() => openNewLetter()}><FilePlus2 size={17} /> نامه جدید</Button></>} />
 
       <div className="metrics-grid metrics-grid-four">
         <MetricCard label="کل مکاتبات این ماه" value="۲۸۶" change="۸٪+" detail="وارده و صادره" icon={<FileText size={19} />} tone="blue" />
@@ -86,9 +94,9 @@ export default function LettersPage() {
       </div>
 
       {showTemplates && <Surface className="templates-strip-surface">
-        <SurfaceHeading title="قالب‌های آماده نامه" subtitle="قالب پیش‌فرض برای شروع، سربرگ بیمارستان بوعلی‌سینا ساری است." action={<button className="icon-button small-icon" onClick={() => setShowTemplates(false)} aria-label="بستن"><X size={16} /></button>} />
+        <SurfaceHeading title="قالب‌های نمونه نامه" subtitle="پیش‌نمایش پیش‌فرض، نمونه ساختگی بوعلی‌سینا ساری است؛ سربرگ رسمی تأیید نشده." action={<button className="icon-button small-icon" onClick={() => setShowTemplates(false)} aria-label="بستن"><X size={16} /></button>} />
         <div className="templates-grid">
-          {templates.map((template) => <button className={`template-mini ${template.id === defaultTemplate ? "template-mini-default" : ""}`} key={template.id} onClick={() => { setTemplateId(template.id); setNewOpen(true); }}>
+          {templates.map((template) => <button className={`template-mini ${template.id === defaultTemplate ? "template-mini-default" : ""}`} key={template.id} onClick={() => openNewLetter(template.id)}>
             <div className="template-mini-paper" style={{ borderTopColor: template.accent }}><span className="template-mini-mark" style={{ color: template.accent, background: template.soft }}>{template.mark}</span><span><b>{template.center}</b><small>اداره / واحد سازمانی</small></span><i style={{ background: template.accent }} /></div>
             <div className="template-mini-caption"><span>{template.name}</span>{template.id === defaultTemplate && <StatusPill status="پیش‌فرض" tone="teal" />}</div>
           </button>)}
@@ -130,7 +138,11 @@ export default function LettersPage() {
               <FormField label="قالب سربرگ" required><SelectField value={templateId} onChange={(event) => setTemplateId(event.target.value)}>{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</SelectField></FormField>
               <FormField label="موضوع نامه" required><TextField autoFocus value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="موضوع را دقیق و کوتاه بنویسید" required /></FormField>
               <FormField label="گیرنده" required><TextField value={recipient} onChange={(event) => setRecipient(event.target.value)} placeholder="نام شخص، واحد یا مرکز" required /></FormField>
-              <FormField label="متن نامه" hint="ویرایشگر کامل و صفحه‌بندی در مرحله بعد اضافه می‌شود."><TextAreaField className="letter-body-input" value={content} onChange={(event) => setContent(event.target.value)} placeholder="متن نامه را وارد کنید..." rows={8} /></FormField>
+              <div className="form-field form-full">
+                <span className="form-label">متن نامه</span>
+                <LetterEditor onChange={setContent} />
+                <span className="form-hint">این ویرایشگر فقط برای نمونه نمایشی است؛ قالب رسمی یا شماره‌گذاری معتبر نیست.</span>
+              </div>
             </div>
             <div className="composer-footer"><span><ShieldCheck size={14} />پیش‌نویس · بدون شماره قطعی</span><div><Button variant="secondary" type="button" onClick={() => setNewOpen(false)}>انصراف</Button><Button type="submit"><FilePlus2 size={16} /> ذخیره پیش‌نویس</Button></div></div>
           </div>
@@ -142,11 +154,13 @@ export default function LettersPage() {
               <div className="letter-paper-meta"><span>شماره: پس از ثبت</span><span>تاریخ: امروز</span></div>
               <p>گیرنده: {recipient || "...................................."}</p>
               <p>موضوع: {subject || "...................................."}</p>
-              <div className="letter-paper-lines"><span /><span /><span /><span /></div>
+              <div className="letter-paper-body-preview">
+                {content ? <RichTextPreview content={content} /> : <p className="letter-paper-placeholder">متن نامه پس از تایپ در این بخش نمایش داده می‌شود.</p>}
+              </div>
               <div className="letter-paper-sign"><span>با احترام</span><strong>دکتر مهرداد صادقی</strong><small>رئیس بیمارستان</small></div>
               <div className="letter-paper-footer">ساری · دبیرخانه بیمارستان · نمونه نمایشی</div>
             </div>
-            <div className="preview-footnote">نمایش نمونه است؛ فایل PDF واقعی در Worker سمت سرور تولید خواهد شد.</div>
+            <div className="preview-footnote">این فقط پیش‌نمایش نمونه است؛ PDF واقعی ساخته نمی‌شود.</div>
           </div>
         </form>
       </Modal>
@@ -155,6 +169,7 @@ export default function LettersPage() {
         {selectedLetter && <div className="letter-detail">
           <div className="letter-detail-subject"><span className="table-icon table-icon-teal"><FileText size={17} /></span><div><strong>{selectedLetter.subject}</strong><small>{selectedLetter.date} · {selectedLetter.type}</small></div></div>
           <div className="letter-detail-grid"><div><small>فرستنده</small><strong>{selectedLetter.sender}</strong></div><div><small>گیرنده</small><strong>{selectedLetter.recipient}</strong></div><div><small>قالب</small><strong>{templates.find((item) => item.id === selectedLetter.templateId)?.name ?? "سربرگ پیش‌فرض"}</strong></div><div><small>وضعیت</small><StatusPill status={selectedLetter.status} /></div></div>
+          <div className="letter-detail-body"><strong>متن ذخیره‌شده در دمو</strong>{selectedLetter.body?.content?.length ? <RichTextPreview content={selectedLetter.body} /> : <p>برای این نامه نمایشی، متنی ثبت نشده است.</p>}</div>
           <div className="timeline-list"><div><i /><span><strong>پیش‌نویس ایجاد شد</strong><small>{selectedLetter.date} · دبیرخانه مرکز</small></span></div><div><i /><span><strong>در کارتابل جاری</strong><small>تاریخچه گردش کامل در نسخه API ثبت می‌شود.</small></span></div></div>
           <div className="modal-actions"><Button variant="secondary" onClick={() => { setSelectedLetter(null); notify("نسخه PDF نمایشی آماده نیست؛ تولید سند در مرحله بعد پیاده‌سازی می‌شود.", "info"); }}><ArrowDownToLine size={15} /> دریافت PDF</Button><Button onClick={() => { setSelectedLetter(null); notify("عملیات ارجاع در دمو شبیه‌سازی شد.", "success"); }}><Send size={15} /> ارجاع</Button></div>
         </div>}
