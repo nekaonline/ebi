@@ -117,7 +117,7 @@
 - پیشنهاد S09 اکنون گزینه‌های کم‌دامنه برای ورود کنترل‌شدهٔ snapshot، فهرست فیلد کاندید، Audit پیشنهادی و مسیر SAML→OIDC از broker مصوب را صرفاً برای بازبینی ثبت می‌کند. این موارد policy یا تصمیم اجراشده نیستند.
 - نام/قرارداد منبع و متولی، جزئیات مصوب PostgreSQL، نام/protocol/metadata هویت، متن ماتریس، allowlist نهایی، Audit/retention و معیار پذیرش هنوز در workspace نیستند. migration، business API یا اتصال IdP اضافه نشد.
 - به درخواست کاربر، `packages/contracts/src/directory.ts` تابع pure `validateDirectorySnapshot` را اضافه کرد: شناسه‌های خالی/تکراری، ساختار سلسله‌مراتب و referenceهای assignment به employee/unit را بررسی می‌کند؛ هیچ فیلد رسمی، قاعدهٔ زمانی یا permission جدید تعیین نمی‌کند. آزمون‌ها فقط دادهٔ مصنوعی‌اند.
-- کنترل محلی: `npm test` با ۳۲/۳۲ (۱۵ contracts + ۱۷ API)، `npm run lint`، `npm run typecheck` و `npm run build` همگی موفق شدند؛ CI این commit پس از push باید اجرا شود.
+- کنترل محلی: `npm test` با ۳۲/۳۲ (۱۵ contracts + ۱۷ API)، `npm run lint`، `npm run typecheck` و `npm run build` همگی موفق شدند؛ CI برای commit کد `f6591df` نیز در run `49640531714` با lint، typecheck، test، build، بسته‌بندی و smoke موفق شد.
 - S09 در حال انجام است **فقط در حد قرارداد و اعتبارسنجی ساختاری**؛ برش عملیاتی همچنان پشت گیت تصمیم‌هاست. پس از دریافت جزئیات و ثبت مرجع می‌توان DB/API read-only را آغاز کرد.
 
 ### S13 — نمونه ویرایشگر متن نامه (فقط دمو)
